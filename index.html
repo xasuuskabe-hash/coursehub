@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CourseHub - Iibso Koorsooyin</title>
+    <title>CourseHub - Koorsooyin Tayo Leh</title>
     <style>
         * {
             margin: 0;
@@ -11,16 +11,17 @@
             box-sizing: border-box;
         }
         body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f4;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
             padding: 20px;
         }
         .container {
             max-width: 1200px;
             margin: auto;
             background: white;
-            border-radius: 10px;
+            border-radius: 15px;
             padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
         h1 {
             text-align: center;
@@ -34,19 +35,46 @@
         }
         .courses {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
             margin-bottom: 30px;
         }
         .course {
-            background: #f9f9f9;
-            border-radius: 10px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .course:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .course-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+        }
+        .course-info {
             padding: 20px;
-            border: 1px solid #ddd;
         }
         .course h3 {
-            color: #3498db;
+            color: #2c3e50;
             margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        .course-desc {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
         }
         .price {
             font-size: 24px;
@@ -54,23 +82,32 @@
             color: #27ae60;
             margin: 15px 0;
         }
-        button {
+        .btn-add {
             background: #3498db;
             color: white;
             border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
+            padding: 12px 20px;
+            border-radius: 8px;
             cursor: pointer;
             width: 100%;
             font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
         }
-        button:hover {
+        .btn-add:hover {
             background: #2980b9;
+        }
+        .btn-details {
+            background: #95a5a6;
+            margin-bottom: 10px;
+        }
+        .btn-details:hover {
+            background: #7f8c8d;
         }
         .cart {
             background: #ecf0f1;
             padding: 20px;
-            border-radius: 10px;
+            border-radius: 12px;
             margin-top: 20px;
         }
         .cart h2 {
@@ -91,22 +128,126 @@
         }
         .checkout {
             background: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
             margin-top: 15px;
         }
         .checkout:hover {
             background: #219a52;
         }
-        .empty-cart {
-            color: #7f8c8d;
-            text-align: center;
+        
+        /* Modal (faahfaahin) */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            overflow: hidden;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
             padding: 20px;
+            position: relative;
+        }
+        .modal-header h2 {
+            margin: 0;
+        }
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+        }
+        .close:hover {
+            color: #ddd;
+        }
+        .modal-body {
+            padding: 20px;
+        }
+        .modal-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .modal-duration, .modal-level {
+            color: #7f8c8d;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .modal-price {
+            font-size: 28px;
+            color: #27ae60;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .buy-now {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .empty-cart {
+            text-align: center;
+            color: #95a5a6;
+            padding: 20px;
+        }
+        @media (max-width: 768px) {
+            .courses {
+                grid-template-columns: 1fr;
+            }
+            .modal-content {
+                margin: 20% auto;
+                width: 95%;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>📚 CourseHub</h1>
-        <p class="subtitle">Iibso koorsooyin tayo leh - Waxbarasho adduunka oo dhan</p>
+        <p class="subtitle">Iibso koorsooyin tayo leh - Waxbarasho tayo leh</p>
 
         <div class="courses" id="courses"></div>
 
@@ -120,16 +261,89 @@
         </div>
     </div>
 
+    <!-- Modal Faahfaahin -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close">&times;</span>
+                <h2 id="modal-title">Faahfaahin Koorsada</h2>
+            </div>
+            <div class="modal-body">
+                <img id="modal-img" class="modal-img" src="" alt="Course image">
+                <p id="modal-description"></p>
+                <div class="modal-duration" id="modal-duration"></div>
+                <div class="modal-level" id="modal-level"></div>
+                <div class="modal-price" id="modal-price"></div>
+                <button class="buy-now" id="modal-buy">➕ Ku dar Gaadhiga</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // Koorsooyinka
+        // Koorsooyinka oo leh sawirro iyo faahfaahin dheeri ah
         const courses = [
-            { id: 1, name: "Full Stack Web Development", price: 49.99 },
-            { id: 2, name: "Data Science & AI", price: 69.99 },
-            { id: 3, name: "Graphic Design", price: 39.99 },
-            { id: 4, name: "Digital Marketing", price: 44.99 }
+            { 
+                id: 1, 
+                name: "💻 Full Stack Web Development", 
+                shortDesc: "Baro HTML, CSS, JS, React, Node.js",
+                description: "Koorsadan waxaad ku baran doontaa sida loo dhiso websites kaamil ah. Waxaa ka mid ah: HTML, CSS, JavaScript, React, Node.js, Express, MongoDB. Dhamaadka koorsada waxaad dhisi kartaa full stack app.",
+                price: 49.99,
+                image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&h=300&fit=crop",
+                duration: "8 weeks",
+                level: "Beginner to Advanced"
+            },
+            { 
+                id: 2, 
+                name: "🤖 Data Science & AI", 
+                shortDesc: "Python, Machine Learning, AI",
+                description: "Baro sida loo falanqeeyo xogta, loo sameeyo moodallo saadaaliya, iyo sida loo isticmaalo AI. Waxaa ka mid ah: Python, Pandas, NumPy, Scikit-learn, TensorFlow basics.",
+                price: 69.99,
+                image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop",
+                duration: "10 weeks",
+                level: "Intermediate"
+            },
+            { 
+                id: 3, 
+                name: "🎨 Graphic Design", 
+                shortDesc: "Photoshop, Illustrator, Canva",
+                description: "Ku baro farshaxanka naqshadaynta. Photoshop, Illustrator, Canva, iyo mabaadi'da design-ka sida colors, typography, iyo layout.",
+                price: 39.99,
+                image: "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400&h=300&fit=crop",
+                duration: "6 weeks",
+                level: "Beginner"
+            },
+            { 
+                id: 4, 
+                name: "📢 Digital Marketing", 
+                shortDesc: "SEO, Google Ads, Social Media",
+                description: "Baro sida loo suuq geeyo badeecadaha online-ka. SEO, Google Ads, Facebook Ads, Instagram marketing, email marketing, iyo analytics.",
+                price: 44.99,
+                image: "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=400&h=300&fit=crop",
+                duration: "6 weeks",
+                level: "Beginner"
+            },
+            { 
+                id: 5, 
+                name: "🔒 Cybersecurity", 
+                shortDesc: "Network security, Ethical hacking",
+                description: "Baro sida loo ilaaliyo nidaamyada iyo shabakadaha. Waxaa ka mid ah: security fundamentals, ethical hacking, penetration testing, cryptography.",
+                price: 59.99,
+                image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400&h=300&fit=crop",
+                duration: "8 weeks",
+                level: "Advanced"
+            },
+            { 
+                id: 6, 
+                name: "📱 Mobile App Development", 
+                shortDesc: "Flutter, React Native",
+                description: "Baro sida loo sameeyo aappada mobaylka - Android iyo iOS labadaba. Flutter, React Native, iyo Firebase.",
+                price: 54.99,
+                image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400&h=300&fit=crop",
+                duration: "9 weeks",
+                level: "Intermediate"
+            }
         ];
 
-        // Gaadhiga
         let cart = [];
 
         // Muuji koorsooyinka
@@ -140,13 +354,41 @@
             courses.forEach(course => {
                 const courseDiv = document.createElement('div');
                 courseDiv.className = 'course';
+                courseDiv.onclick = () => showDetails(course.id);
                 courseDiv.innerHTML = `
-                    <h3>${course.name}</h3>
-                    <div class="price">$${course.price}</div>
-                    <button onclick="addToCart(${course.id})">➕ Ku dar Gaadhiga</button>
+                    <div class="course-img">
+                        <img src="${course.image}" alt="${course.name}" style="width:100%; height:100%; object-fit:cover;">
+                    </div>
+                    <div class="course-info">
+                        <h3>${course.name}</h3>
+                        <p class="course-desc">${course.shortDesc}</p>
+                        <div class="price">$${course.price}</div>
+                        <button class="btn-add btn-details" onclick="event.stopPropagation(); showDetails(${course.id})">ℹ️ Faahfaahin</button>
+                        <button class="btn-add" onclick="event.stopPropagation(); addToCart(${course.id})">➕ Ku dar Gaadhiga</button>
+                    </div>
                 `;
                 container.appendChild(courseDiv);
             });
+        }
+
+        // Muuji faahfaahinta koorsada (modal)
+        function showDetails(id) {
+            const course = courses.find(c => c.id === id);
+            const modal = document.getElementById('modal');
+            document.getElementById('modal-title').innerHTML = course.name;
+            document.getElementById('modal-img').src = course.image;
+            document.getElementById('modal-description').innerHTML = course.description;
+            document.getElementById('modal-duration').innerHTML = `⏱️ Muddada: ${course.duration}`;
+            document.getElementById('modal-level').innerHTML = `📊 Heerka: ${course.level}`;
+            document.getElementById('modal-price').innerHTML = `💰 Qiimaha: $${course.price}`;
+            
+            const buyBtn = document.getElementById('modal-buy');
+            buyBtn.onclick = () => {
+                addToCart(course.id);
+                modal.style.display = 'none';
+            };
+            
+            modal.style.display = 'block';
         }
 
         // Ku dar gaadhiga
@@ -187,7 +429,7 @@
             const totalSpan = document.getElementById('total');
             
             if (cart.length === 0) {
-                cartContainer.innerHTML = '<div class="empty-cart">Gaadhigaagu waa maran</div>';
+                cartContainer.innerHTML = '<div class="empty-cart">🛒 Gaadhigaagu waa maran, ku dar koorso</div>';
                 totalSpan.innerHTML = 'Wadarta: $0';
                 return;
             }
@@ -202,10 +444,10 @@
                     <div class="cart-item">
                         <div>
                             <strong>${item.name}</strong><br>
-                            $${item.price} x ${item.quantity} = $${itemTotal}
+                            $${item.price} x ${item.quantity} = $${itemTotal.toFixed(2)}
                         </div>
                         <div>
-                            <button onclick="removeFromCart(${item.id})" style="background:#e74c3c; width:auto; padding:5px 10px;">➖ Ka saar</button>
+                            <button onclick="removeFromCart(${item.id})" style="background:#e74c3c; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">➖ Ka saar</button>
                         </div>
                     </div>
                 `;
@@ -218,12 +460,24 @@
         // Iibsiga
         document.getElementById('checkout').onclick = function() {
             if (cart.length === 0) {
-                alert("Fadlan ku dar koorso marka hore!");
+                alert("❌ Fadlan ku dar koorso marka hore!");
             } else {
                 const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                alert(`✅ Iibsigaagu waa ku guuleystey!\n\nWadarta: $${total.toFixed(2)}\nKoorsooyinka waxaa loo diraayaa emailkaaga.\nWaad ku mahadsan tahay!`);
+                alert(`✅ Iibsigaagu waa ku guuleystey!\n\n📚 Koorsooyinka: ${cart.length}\n💰 Wadarta: $${total.toFixed(2)}\n\nKoorsooyinka waxaa loo diraayaa emailkaaga.\nWaad ku mahadsan tahay!`);
                 cart = [];
                 displayCart();
+            }
+        };
+
+        // Modal xir
+        document.querySelector('.close').onclick = function() {
+            document.getElementById('modal').style.display = 'none';
+        };
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
             }
         };
 
